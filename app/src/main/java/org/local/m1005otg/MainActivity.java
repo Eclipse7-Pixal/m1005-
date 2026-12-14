@@ -43,6 +43,7 @@ import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.core.content.ContextCompat;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -64,23 +65,27 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class MainActivity extends Activity {
     private static final String VERSION = "0.2.0";
-    private static final String USB_PERMISSION = "org.local.m1005otg.USB_PERMISSION";
+    private static final String ACTION_USB_PERMISSION = "org.local.m1005otg.USB_PERMISSION";
     private static final int OPEN_FILE = 10;
     private static final int SAVE_LOG = 11;
 
     private static final int BG_OBSIDIAN = 0xFF050507;
-    private static final int CARD_BG = 0xFF11141D;
-    private static final int INSET_BG = 0xFF090B10;
-    private static final int BORDER_CYAN = 0x2E00F0FF;
-    private static final int NEON_CYAN = 0xFF00F0FF;
+    private static final int CARD_BG = 0xFF0F1116;
+    private static final int INSET_BG = 0xFF08090D;
+    private static final int BORDER_SILVER = 0x2AE2E8F0;
+    private static final int SILVER_WHITE = 0xFFE2E8F0;
+    private static final int PURE_WHITE = 0xFFF8FAFC;
+    private static final int EMERALD = 0xFF34D399;
     private static final int AMBER = 0xFFFBBF24;
-    private static final int TEXT_PRIMARY = 0xFFE8EEF5;
+    private static final int TEXT_PRIMARY = 0xFFF1F5F9;
     private static final int TEXT_MUTED = 0xFF94A3B8;
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final AtomicBoolean cancel = new AtomicBoolean(false);
     private final StringBuilder records = new StringBuilder();
     private final PrintOptions.PrintSettings settings = new PrintOptions.PrintSettings();
+    private String lastAutoInspectedDeviceKey = null;
+    private String lastPermissionRequestedKey = null;
 
     private UsbManager usb;
     private File source;
@@ -120,20 +125,44 @@ public final class MainActivity extends Activity {
     private LinearLayout multipleOptionsPanel;
     private LinearLayout bookletOptionsPanel;
 
+    private static UsbDevice extractUsbDevice(Intent intent) {
+        if (intent == null) return null;
+        if (Build.VERSION.SDK_INT >= 33) {
+            return intent.getParcelableExtra(UsbManager.EXTRA_DEVICE, UsbDevice.class);
+        }
+        @SuppressWarnings("deprecation")
+        UsbDevice dev = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+        return dev;
+    }
+
     private final BroadcastReceiver receiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             String action = intent.getAction();
-            if (USB_PERMISSION.equals(action)) {
-                boolean granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false);
-                log(granted ? "USB permission granted" : "USB permission denied");
+            if (ACTION_USB_PERMISSION.equals(action)) {
+                UsbDevice device = extractUsbDevice(intent);
+                if (device == null) device = UsbPrinter.find(usb);
+                boolean granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
+                        || (device != null && usb != null && usb.hasPermission(device));
+                log(granted ? "USB permission granted for HP LaserJet M1005 MFP (03f0:3b17)" : "USB permission denied");
                 refreshDeviceLabel();
-                if (granted) inspectPrinter();
-            } else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action)) {
-                @SuppressWarnings("deprecation")
-                UsbDevice device = intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                if (granted && device != null) {
+                    lastAutoInspectedDeviceKey = device.getDeviceName();
+                    inspectPrinter();
+                }
+            } else if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action)) {
+                UsbDevice device = extractUsbDevice(intent);
+                log(UsbPrinter.scanDiagnostics(usb));
                 if (device != null && device.getVendorId() == UsbPrinter.VENDOR && device.getProductId() == UsbPrinter.PRODUCT) {
+                    log("HP LaserJet M1005 MFP attached: " + device.getDeviceName());
+                }
+                scanAndRefreshUsb(false);
+            } else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action)) {
+                UsbDevice device = extractUsbDevice(intent);
+                if (device == null || (device.getVendorId() == UsbPrinter.VENDOR && device.getProductId() == UsbPrinter.PRODUCT)) {
                     cancel.set(true);
+                    lastAutoInspectedDeviceKey = null;
+                    lastPermissionRequestedKey = null;
                     refreshDeviceLabel();
                     log("Printer USB OTG disconnected");
                     stage("USB OTG disconnected");
@@ -149,21 +178,25 @@ public final class MainActivity extends Activity {
         restoreRecords();
         buildUi();
 
-        IntentFilter filter = new IntentFilter(USB_PERMISSION);
+        IntentFilter filter = new IntentFilter(ACTION_USB_PERMISSION);
+        filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
         filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            registerReceiver(receiver, filter);
-        }
+        ContextCompat.registerReceiver(this, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
 
         log("M1005 OTG Studio v" + VERSION + " initialized (Android " + Build.VERSION.RELEASE + ", offline)");
+        log(UsbPrinter.scanDiagnostics(usb));
         if (getIntent().getBooleanExtra("diagnosticSelfTest", false)) {
             runSelfTest();
         } else if (Intent.ACTION_SEND.equals(getIntent().getAction())) {
             handleShare(getIntent());
         }
-        refreshDeviceLabel();
+        scanAndRefreshUsb(true);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        scanAndRefreshUsb(false);
     }
 
     @Override
@@ -172,6 +205,9 @@ public final class MainActivity extends Activity {
         setIntent(intent);
         if (intent.getBooleanExtra("diagnosticSelfTest", false)) {
             if (!busy) runSelfTest();
+        } else if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(intent.getAction())) {
+            log("USB_DEVICE_ATTACHED intent received");
+            log(UsbPrinter.scanDiagnostics(usb));
         } else if (Intent.ACTION_SEND.equals(intent.getAction())) {
             if (busy) {
                 Toast.makeText(this, "Please wait for active print job to finish", Toast.LENGTH_SHORT).show();
@@ -179,7 +215,7 @@ public final class MainActivity extends Activity {
                 handleShare(intent);
             }
         }
-        refreshDeviceLabel();
+        scanAndRefreshUsb(false);
     }
 
     private int dp(int value) {
@@ -197,7 +233,7 @@ public final class MainActivity extends Activity {
     private LinearLayout card() {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackground(cardBg(CARD_BG, BORDER_CYAN, 16));
+        box.setBackground(cardBg(CARD_BG, BORDER_SILVER, 16));
         box.setPadding(dp(16), dp(14), dp(16), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(0, 0, 0, dp(12));
@@ -294,8 +330,8 @@ public final class MainActivity extends Activity {
 
         ImageButton aboutBtn = new ImageButton(this);
         aboutBtn.setImageResource(android.R.drawable.ic_menu_info_details);
-        aboutBtn.setColorFilter(NEON_CYAN);
-        aboutBtn.setBackground(cardBg(INSET_BG, BORDER_CYAN, 10));
+        aboutBtn.setColorFilter(SILVER_WHITE);
+        aboutBtn.setBackground(cardBg(INSET_BG, BORDER_SILVER, 10));
         aboutBtn.setContentDescription("Open-Source Licenses");
         aboutBtn.setOnClickListener(v -> showAbout());
         titleRow.addView(aboutBtn, new LinearLayout.LayoutParams(dp(42), dp(42)));
@@ -309,10 +345,10 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams usbLp = new LinearLayout.LayoutParams(-1, -2);
         usbLp.setMargins(0, dp(12), 0, 0);
 
-        deviceBadgeText = label("Waiting for USB OTG Connection...", 13, AMBER, true);
+        deviceBadgeText = label("Waiting for USB OTG Connection (03f0:3b17)...", 13, AMBER, true);
         usbStatusRow.addView(deviceBadgeText, new LinearLayout.LayoutParams(0, -2, 1));
 
-        connectButton = styledButton("Test USB & Printer", 0x1F00F0FF, 0x6600F0FF, NEON_CYAN, true);
+        connectButton = styledButton("Refresh / Connect USB", 0x1AE2E8F0, 0x55E2E8F0, PURE_WHITE, true);
         connectButton.setOnClickListener(v -> connectOrTest());
         usbStatusRow.addView(connectButton);
         headerCard.addView(usbStatusRow, usbLp);
@@ -326,7 +362,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout docInfo = new LinearLayout(this);
         docInfo.setOrientation(LinearLayout.VERTICAL);
-        docInfo.addView(label("SHEET PREVIEW STUDIO", 13, Color.WHITE, true));
+        docInfo.addView(label("SHEET PREVIEW STUDIO", 13, PURE_WHITE, true));
         fileText = label(documentName, 12, TEXT_MUTED, false);
         docInfo.addView(fileText);
         docHeader.addView(docInfo, new LinearLayout.LayoutParams(0, -2, 1));
@@ -335,7 +371,7 @@ public final class MainActivity extends Activity {
         testPageButton.setOnClickListener(v -> prepareTest());
         docHeader.addView(testPageButton, marginRight(8));
 
-        selectButton = styledButton("Open File", 0x1F00F0FF, 0x6600F0FF, NEON_CYAN, true);
+        selectButton = styledButton("Open File", 0x1AE2E8F0, 0x55E2E8F0, PURE_WHITE, true);
         selectButton.setOnClickListener(v -> {
             Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             i.setType("*/*");
@@ -371,9 +407,9 @@ public final class MainActivity extends Activity {
         LinearLayout navCenter = new LinearLayout(this);
         navCenter.setOrientation(LinearLayout.VERTICAL);
         navCenter.setGravity(Gravity.CENTER);
-        sheetInfoText = label("No Sheets", 12, Color.WHITE, true);
+        sheetInfoText = label("No Sheets", 12, PURE_WHITE, true);
         sheetInfoText.setGravity(Gravity.CENTER);
-        payloadEstimateText = label("Est. XQX: --", 11, NEON_CYAN, false);
+        payloadEstimateText = label("Est. XQX: --", 11, SILVER_WHITE, false);
         payloadEstimateText.setGravity(Gravity.CENTER);
         navCenter.addView(sheetInfoText);
         navCenter.addView(payloadEstimateText);
@@ -388,7 +424,7 @@ public final class MainActivity extends Activity {
         });
         sheetNavRow.addView(nextSheetButton);
 
-        halftoneToggleButton = styledButton("Halftone", INSET_BG, BORDER_CYAN, NEON_CYAN, false);
+        halftoneToggleButton = styledButton("Halftone", INSET_BG, BORDER_SILVER, SILVER_WHITE, false);
         halftoneToggleButton.setOnClickListener(v -> {
             monochromePreview = !monochromePreview;
             halftoneToggleButton.setText(monochromePreview ? "Halftone" : "Grayscale");
@@ -445,7 +481,7 @@ public final class MainActivity extends Activity {
         reverseCheck.setText("Reverse Pages (ideal for face-up M1005 tray)");
         reverseCheck.setTextColor(TEXT_PRIMARY);
         reverseCheck.setTextSize(13);
-        reverseCheck.setButtonTintList(ColorStateList.valueOf(NEON_CYAN));
+        reverseCheck.setButtonTintList(ColorStateList.valueOf(SILVER_WHITE));
         reverseCheck.setOnCheckedChangeListener((b, checked) -> {
             settings.reversePages = checked;
             recomputeImposition(true);
@@ -514,7 +550,7 @@ public final class MainActivity extends Activity {
         borderCheck.setChecked(true);
         borderCheck.setTextColor(TEXT_PRIMARY);
         borderCheck.setTextSize(12);
-        borderCheck.setButtonTintList(ColorStateList.valueOf(NEON_CYAN));
+        borderCheck.setButtonTintList(ColorStateList.valueOf(SILVER_WHITE));
         borderCheck.setOnCheckedChangeListener((b, checked) -> {
             settings.printPageBorder = checked;
             renderActiveSheetPreview();
@@ -525,7 +561,7 @@ public final class MainActivity extends Activity {
         // Booklet options sub-panel
         bookletOptionsPanel = new LinearLayout(this);
         bookletOptionsPanel.setOrientation(LinearLayout.VERTICAL);
-        bookletOptionsPanel.setBackground(cardBg(INSET_BG, BORDER_CYAN, 10));
+        bookletOptionsPanel.setBackground(cardBg(INSET_BG, BORDER_SILVER, 10));
         bookletOptionsPanel.setPadding(dp(10), dp(10), dp(10), dp(10));
         bookletOptionsPanel.setVisibility(View.GONE);
         LinearLayout.LayoutParams bpLp = new LinearLayout.LayoutParams(-1, -2);
@@ -654,8 +690,8 @@ public final class MainActivity extends Activity {
         SeekBar contrastBar = new SeekBar(this);
         contrastBar.setMax(160); // maps 48..208
         contrastBar.setProgress(80); // 48 + 80 = 128
-        contrastBar.setProgressTintList(ColorStateList.valueOf(NEON_CYAN));
-        contrastBar.setThumbTintList(ColorStateList.valueOf(NEON_CYAN));
+        contrastBar.setProgressTintList(ColorStateList.valueOf(SILVER_WHITE));
+        contrastBar.setThumbTintList(ColorStateList.valueOf(PURE_WHITE));
         contrastBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
@@ -676,7 +712,7 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams actLp = new LinearLayout.LayoutParams(-1, -2);
         actLp.setMargins(0, dp(14), 0, 0);
 
-        printButton = styledButton("PRINT VIA USB OTG", NEON_CYAN, NEON_CYAN, BG_OBSIDIAN, true);
+        printButton = styledButton("PRINT VIA USB OTG", SILVER_WHITE, PURE_WHITE, BG_OBSIDIAN, true);
         printButton.setTextSize(14);
         printButton.setOnClickListener(v -> confirmPrint());
         actionRow.addView(printButton, new LinearLayout.LayoutParams(0, dp(48), 1));
@@ -693,7 +729,7 @@ public final class MainActivity extends Activity {
 
         progressBar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         progressBar.setIndeterminate(true);
-        progressBar.setProgressTintList(ColorStateList.valueOf(NEON_CYAN));
+        progressBar.setProgressTintList(ColorStateList.valueOf(PURE_WHITE));
         progressBar.setVisibility(View.GONE);
         LinearLayout.LayoutParams pbLp = new LinearLayout.LayoutParams(-1, dp(6));
         pbLp.setMargins(0, dp(10), 0, 0);
@@ -701,7 +737,7 @@ public final class MainActivity extends Activity {
 
         LinearLayout stageRow = new LinearLayout(this);
         stageRow.setOrientation(LinearLayout.HORIZONTAL);
-        stageText = label("Idle — Ready for USB OTG print job", 12, NEON_CYAN, false);
+        stageText = label("Idle — Ready for USB OTG print job", 12, SILVER_WHITE, false);
         bytesText = label("", 11, TEXT_MUTED, false);
         stageRow.addView(stageText, new LinearLayout.LayoutParams(0, -2, 1));
         stageRow.addView(bytesText);
@@ -744,7 +780,7 @@ public final class MainActivity extends Activity {
     }
 
     private TextView sectionTitle(String text) {
-        TextView tv = label(text.toUpperCase(Locale.ROOT), 11, NEON_CYAN, true);
+        TextView tv = label(text.toUpperCase(Locale.ROOT), 11, SILVER_WHITE, true);
         tv.setPadding(0, dp(12), 0, dp(6));
         return tv;
     }
@@ -822,34 +858,64 @@ public final class MainActivity extends Activity {
     private void refreshDeviceLabel() {
         UsbDevice device = UsbPrinter.find(usb);
         if (device == null) {
-            deviceBadgeText.setText("Waiting for USB OTG Connection...");
+            deviceBadgeText.setText("Waiting for USB OTG Connection (03f0:3b17)...");
             deviceBadgeText.setTextColor(AMBER);
-            connectButton.setText("Connect / Authorize USB");
+            connectButton.setText("Refresh / Connect USB");
         } else if (usb.hasPermission(device)) {
-            deviceBadgeText.setText("HP LaserJet M1005 MFP Connected");
-            deviceBadgeText.setTextColor(NEON_CYAN);
+            deviceBadgeText.setText("Connected: HP LaserJet M1005 MFP (03f0:3b17)");
+            deviceBadgeText.setTextColor(EMERALD);
             connectButton.setText("Test USB & Printer");
         } else {
-            deviceBadgeText.setText("M1005 Detected — Awaiting USB Permission");
+            deviceBadgeText.setText("M1005 Detected (03f0:3b17) — Awaiting Permission");
             deviceBadgeText.setTextColor(AMBER);
             connectButton.setText("Authorize USB");
         }
     }
 
+    private void requestUsbPermission(UsbDevice device) {
+        Intent permissionIntent = new Intent(ACTION_USB_PERMISSION);
+        permissionIntent.setPackage(getPackageName());
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT
+                | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
+        PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 0, permissionIntent, flags);
+        log("Requesting USB host permission for " + device.getDeviceName() + " (03f0:3b17)");
+        usb.requestPermission(device, pendingIntent);
+    }
+
+    private void scanAndRefreshUsb(boolean autoRequestIfNeeded) {
+        refreshDeviceLabel();
+        UsbDevice device = UsbPrinter.find(usb);
+        if (device == null) {
+            lastAutoInspectedDeviceKey = null;
+            return;
+        }
+        String key = device.getDeviceName();
+        if (usb.hasPermission(device)) {
+            if (!key.equals(lastAutoInspectedDeviceKey) && !busy) {
+                lastAutoInspectedDeviceKey = key;
+                inspectPrinter();
+            }
+        } else if (autoRequestIfNeeded && !key.equals(lastPermissionRequestedKey)) {
+            lastPermissionRequestedKey = key;
+            requestUsbPermission(device);
+        }
+    }
+
     private void connectOrTest() {
+        log(UsbPrinter.scanDiagnostics(usb));
         UsbDevice device = UsbPrinter.find(usb);
         refreshDeviceLabel();
         if (device == null) {
             log("HP LaserJet M1005 MFP (03f0:3b17) not detected; check OTG adapter and printer power");
-            stage("Waiting for USB OTG Connection...");
+            stage("Waiting for USB OTG Connection (03f0:3b17)...");
             return;
         }
-        log("USB detected: " + device.getDeviceName() + ", authorized=" + usb.hasPermission(device));
+        log("USB matched: " + device.getDeviceName() + ", authorized=" + usb.hasPermission(device));
         if (!usb.hasPermission(device)) {
-            Intent intent = new Intent(USB_PERMISSION).setPackage(getPackageName());
-            int flags = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
-            usb.requestPermission(device, PendingIntent.getBroadcast(this, 0, intent, flags | PendingIntent.FLAG_UPDATE_CURRENT));
+            lastPermissionRequestedKey = device.getDeviceName();
+            requestUsbPermission(device);
         } else {
+            lastAutoInspectedDeviceKey = device.getDeviceName();
             inspectPrinter();
         }
     }
@@ -860,7 +926,13 @@ public final class MainActivity extends Activity {
                 UsbDevice device = UsbPrinter.find(usb);
                 if (device == null) throw new IOException("HP LaserJet M1005 MFP is disconnected");
                 try (UsbPrinter printer = new UsbPrinter(usb, device)) {
-                    log("Opened USB printer interface (no print data sent); " + printer.description());
+                    log("Claimed USB printer interface (no print data sent); " + printer.description());
+                    runOnUiThread(() -> {
+                        if (!isDestroyed()) {
+                            deviceBadgeText.setText("Connected: HP LaserJet M1005 MFP (03f0:3b17)");
+                            deviceBadgeText.setTextColor(EMERALD);
+                        }
+                    });
                     printer.checkLink();
                     log("IEEE 1284 ID: " + printer.deviceId());
                     int bits = printer.status();

@@ -109,18 +109,18 @@ export function InspectorDock({
   } (${settings.contrastThreshold})`;
 
   return (
-    <aside className="flex flex-col gap-3 rounded-2xl border border-[rgba(0,240,255,0.18)] bg-[rgba(17,20,29,0.85)] p-4 shadow-[0_14px_44px_rgba(0,0,0,0.7)] backdrop-blur-xl lg:sticky lg:top-4">
+    <aside className="flex flex-col gap-3 rounded-2xl border border-white/14 bg-[rgba(14,16,21,0.88)] p-4 shadow-[0_14px_44px_rgba(0,0,0,0.75)] backdrop-blur-xl lg:sticky lg:top-4">
       <div className="flex items-center justify-between border-b border-white/8 pb-2.5">
         <h2 className="text-sm font-semibold tracking-wide text-white uppercase">
           Print Settings
         </h2>
-        <span className="font-mono text-[11px] text-[#00F0FF]">
+        <span className="font-mono text-[11px] text-slate-200">
           {doc ? `${sheetCount} sheet${sheetCount === 1 ? '' : 's'} × ${copiesText || '1'}` : 'Ready'}
         </span>
       </div>
 
       {/* SECTION 1: PAGES TO PRINT */}
-      <div className="rounded-xl border border-white/8 bg-[#090B10]/90">
+      <div className="rounded-xl border border-white/8 bg-[#08090D]/90">
         <button
           type="button"
           onClick={() => toggle('pages')}
@@ -129,7 +129,7 @@ export function InspectorDock({
           <span className="text-xs font-semibold tracking-wider text-slate-200 uppercase">
             Pages to Print
           </span>
-          <span className="flex items-center gap-2 text-[11px] font-mono text-[#00F0FF]">
+          <span className="flex items-center gap-2 text-[11px] font-mono text-slate-300">
             {pagesSummary}
             <span className="text-slate-500">{openSections.pages ? '▾' : '▸'}</span>
           </span>
@@ -154,7 +154,7 @@ export function InspectorDock({
                   onClick={() => onUpdateSettings({ pageSelection: opt.id })}
                   className={`rounded-lg border px-2 py-1.5 text-[11px] font-medium transition ${
                     settings.pageSelection === opt.id
-                      ? 'border-[#00F0FF]/50 bg-[#00F0FF]/15 text-[#00F0FF]'
+                      ? 'border-white/45 bg-white/14 text-white'
                       : 'border-white/8 bg-white/[0.03] text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -172,7 +172,7 @@ export function InspectorDock({
                   placeholder="e.g. 1-3, 5, 8-10"
                   value={settings.customRange}
                   onChange={(e) => onUpdateSettings({ customRange: e.target.value })}
-                  className="w-full rounded-lg border border-white/12 bg-[#050507] px-3 py-2 font-mono text-xs text-white placeholder-slate-500 outline-none focus:border-[#00F0FF]/60"
+                  className="w-full rounded-lg border border-white/12 bg-[#050507] px-3 py-2 font-mono text-xs text-white placeholder-slate-500 outline-none focus:border-white/50"
                 />
               </div>
             )}
@@ -189,7 +189,7 @@ export function InspectorDock({
                 disabled={busy}
                 checked={settings.reversePages}
                 onChange={(e) => onUpdateSettings({ reversePages: e.target.checked })}
-                className="h-4 w-4 accent-[#00F0FF]"
+                className="h-4 w-4 accent-slate-200"
               />
             </label>
 
@@ -207,7 +207,7 @@ export function InspectorDock({
       </div>
 
       {/* SECTION 2: PAGE SIZING & HANDLING (ACROBAT-STYLE) */}
-      <div className="rounded-xl border border-white/8 bg-[#090B10]/90">
+      <div className="rounded-xl border border-white/8 bg-[#08090D]/90">
         <button
           type="button"
           onClick={() => toggle('sizing')}
@@ -216,7 +216,7 @@ export function InspectorDock({
           <span className="text-xs font-semibold tracking-wider text-slate-200 uppercase">
             Page Sizing & Handling
           </span>
-          <span className="flex items-center gap-2 text-[11px] font-mono text-[#00F0FF]">
+          <span className="flex items-center gap-2 text-[11px] font-mono text-slate-300">
             {sizingSummary}
             <span className="text-slate-500">{openSections.sizing ? '▾' : '▸'}</span>
           </span>
@@ -241,7 +241,7 @@ export function InspectorDock({
                   onClick={() => onUpdateSettings({ sizingMode: m.id })}
                   className={`rounded-lg border px-2 py-1.5 text-[11px] font-medium transition ${
                     settings.sizingMode === m.id
-                      ? 'border-[#00F0FF]/50 bg-[#00F0FF]/15 text-[#00F0FF]'
+                      ? 'border-white/45 bg-white/14 text-white'
                       : 'border-white/8 bg-white/[0.03] text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -263,7 +263,7 @@ export function InspectorDock({
                         onClick={() => onUpdateSettings({ pagesPerSheet: n })}
                         className={`rounded border py-1 font-mono text-xs transition ${
                           settings.pagesPerSheet === n
-                            ? 'border-[#00F0FF]/50 bg-[#00F0FF]/15 text-[#00F0FF]'
+                            ? 'border-white/45 bg-white/14 text-white'
                             : 'border-white/10 text-slate-400 hover:text-slate-200'
                         }`}
                       >
@@ -281,7 +281,7 @@ export function InspectorDock({
                     onChange={(e) =>
                       onUpdateSettings({ multipleOrder: e.target.value as MultipleOrder })
                     }
-                    className="w-full rounded-lg border border-white/12 bg-[#090B10] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-[#00F0FF]/50"
+                    className="w-full rounded-lg border border-white/12 bg-[#08090D] px-2.5 py-1.5 text-xs text-slate-200 outline-none focus:border-white/45"
                   >
                     <option value="horizontal">Horizontal (Left to Right)</option>
                     <option value="horizontal_reverse">Horizontal Reversed (Right to Left)</option>
@@ -297,14 +297,14 @@ export function InspectorDock({
                     disabled={busy}
                     checked={settings.printPageBorder}
                     onChange={(e) => onUpdateSettings({ printPageBorder: e.target.checked })}
-                    className="h-4 w-4 accent-[#00F0FF]"
+                    className="h-4 w-4 accent-slate-200"
                   />
                 </label>
               </div>
             )}
 
             {settings.sizingMode === 'booklet' && (
-              <div className="space-y-2.5 rounded-lg border border-[#00F0FF]/20 bg-[#050507]/80 p-2.5">
+              <div className="space-y-2.5 rounded-lg border border-white/18 bg-[#050507]/80 p-2.5">
                 <div>
                   <span className="mb-1 block text-[11px] text-slate-400">Booklet Subset</span>
                   <div className="grid grid-cols-3 gap-1">
@@ -322,7 +322,7 @@ export function InspectorDock({
                         onClick={() => onUpdateSettings({ bookletSubset: sub.id })}
                         className={`rounded border py-1 text-[11px] transition ${
                           settings.bookletSubset === sub.id
-                            ? 'border-[#00F0FF]/50 bg-[#00F0FF]/15 text-[#00F0FF]'
+                            ? 'border-white/45 bg-white/14 text-white'
                             : 'border-white/10 text-slate-400 hover:text-slate-200'
                         }`}
                       >
@@ -343,7 +343,7 @@ export function InspectorDock({
                         onClick={() => onUpdateSettings({ bookletBinding: bind })}
                         className={`rounded border py-1 text-[11px] capitalize transition ${
                           settings.bookletBinding === bind
-                            ? 'border-[#00F0FF]/50 bg-[#00F0FF]/15 text-[#00F0FF]'
+                            ? 'border-white/45 bg-white/14 text-white'
                             : 'border-white/10 text-slate-400 hover:text-slate-200'
                         }`}
                       >
@@ -364,7 +364,7 @@ export function InspectorDock({
       </div>
 
       {/* SECTION 3: ORIENTATION, PAPER, TRAY & DUPLEX */}
-      <div className="rounded-xl border border-white/8 bg-[#090B10]/90">
+      <div className="rounded-xl border border-white/8 bg-[#08090D]/90">
         <button
           type="button"
           onClick={() => toggle('paper')}
@@ -373,7 +373,7 @@ export function InspectorDock({
           <span className="text-xs font-semibold tracking-wider text-slate-200 uppercase">
             Orientation, Paper & Tray
           </span>
-          <span className="flex items-center gap-2 text-[11px] font-mono text-[#00F0FF]">
+          <span className="flex items-center gap-2 text-[11px] font-mono text-slate-300">
             {paperSummary}
             <span className="text-slate-500">{openSections.paper ? '▾' : '▸'}</span>
           </span>
@@ -393,7 +393,7 @@ export function InspectorDock({
                     onClick={() => onUpdateSettings({ orientation: ori })}
                     className={`rounded-lg border py-1.5 text-[11px] capitalize transition ${
                       settings.orientation === ori
-                        ? 'border-[#00F0FF]/50 bg-[#00F0FF]/15 text-[#00F0FF]'
+                        ? 'border-white/45 bg-white/14 text-white'
                         : 'border-white/8 bg-white/[0.03] text-slate-400 hover:text-slate-200'
                     }`}
                   >
@@ -416,7 +416,7 @@ export function InspectorDock({
                       onClick={() => onUpdateSettings({ paperSize: size })}
                       className={`rounded-lg border py-1.5 text-xs font-medium transition ${
                         settings.paperSize === size
-                          ? 'border-[#00F0FF]/50 bg-[#00F0FF]/15 text-[#00F0FF]'
+                          ? 'border-white/45 bg-white/14 text-white'
                           : 'border-white/8 bg-white/[0.03] text-slate-400 hover:text-slate-200'
                       }`}
                     >
@@ -435,7 +435,7 @@ export function InspectorDock({
                   maxLength={1}
                   value={copiesText}
                   onChange={(e) => onChangeCopiesText(e.target.value.replace(/\D/g, '').slice(0, 1))}
-                  className="w-full rounded-lg border border-white/12 bg-[#050507] py-1.5 text-center font-mono text-xs text-white outline-none focus:border-[#00F0FF]/60"
+                  className="w-full rounded-lg border border-white/12 bg-[#050507] py-1.5 text-center font-mono text-xs text-white outline-none focus:border-white/50"
                 />
               </div>
             </div>
@@ -449,7 +449,7 @@ export function InspectorDock({
                 onChange={(e) =>
                   onUpdateSettings({ traySource: e.target.value as TraySource })
                 }
-                className="w-full rounded-lg border border-white/12 bg-[#050507] px-2.5 py-2 text-xs text-slate-200 outline-none focus:border-[#00F0FF]/50"
+                className="w-full rounded-lg border border-white/12 bg-[#050507] px-2.5 py-2 text-xs text-slate-200 outline-none focus:border-white/45"
               >
                 <option value="auto">Auto Select (XQX Code 7)</option>
                 <option value="tray1">Main Cassette — Tray 1 (XQX Code 1)</option>
@@ -474,7 +474,7 @@ export function InspectorDock({
                     onClick={() => onUpdateSettings({ duplexMode: d.id })}
                     className={`rounded-lg border px-2 py-1.5 text-[11px] font-medium transition ${
                       settings.duplexMode === d.id
-                        ? 'border-[#00F0FF]/50 bg-[#00F0FF]/15 text-[#00F0FF]'
+                        ? 'border-white/45 bg-white/14 text-white'
                         : 'border-white/8 bg-white/[0.03] text-slate-400 hover:text-slate-200'
                     }`}
                   >
@@ -493,7 +493,7 @@ export function InspectorDock({
       </div>
 
       {/* SECTION 4: HALFTONE & LASER QUALITY */}
-      <div className="rounded-xl border border-white/8 bg-[#090B10]/90">
+      <div className="rounded-xl border border-white/8 bg-[#08090D]/90">
         <button
           type="button"
           onClick={() => toggle('halftone')}
@@ -502,7 +502,7 @@ export function InspectorDock({
           <span className="text-xs font-semibold tracking-wider text-slate-200 uppercase">
             Halftone & Contrast
           </span>
-          <span className="flex items-center gap-2 text-[11px] font-mono text-[#00F0FF]">
+          <span className="flex items-center gap-2 text-[11px] font-mono text-slate-300">
             {halftoneSummary}
             <span className="text-slate-500">{openSections.halftone ? '▾' : '▸'}</span>
           </span>
@@ -525,7 +525,7 @@ export function InspectorDock({
                   onClick={() => onUpdateSettings({ ditherMode: d.id })}
                   className={`rounded-lg border px-1.5 py-1.5 text-[11px] font-medium transition ${
                     settings.ditherMode === d.id
-                      ? 'border-[#00F0FF]/50 bg-[#00F0FF]/15 text-[#00F0FF]'
+                      ? 'border-white/45 bg-white/14 text-white'
                       : 'border-white/8 bg-white/[0.03] text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -537,7 +537,7 @@ export function InspectorDock({
             <div>
               <div className="flex items-center justify-between text-[11px]">
                 <span className="text-slate-400">Contrast / Threshold</span>
-                <span className="font-mono text-[#00F0FF]">{settings.contrastThreshold}</span>
+                <span className="font-mono text-slate-100">{settings.contrastThreshold}</span>
               </div>
               <input
                 type="range"
@@ -549,7 +549,7 @@ export function InspectorDock({
                 onChange={(e) =>
                   onUpdateSettings({ contrastThreshold: Number(e.target.value) })
                 }
-                className="mt-1.5 h-1.5 w-full cursor-pointer accent-[#00F0FF]"
+                className="mt-1.5 h-1.5 w-full cursor-pointer accent-slate-200"
               />
             </div>
           </div>
@@ -563,7 +563,7 @@ export function InspectorDock({
             type="button"
             disabled={busy || !doc}
             onClick={onPrint}
-            className="flex-1 rounded-xl bg-[#00F0FF] px-4 py-3.5 text-sm font-bold tracking-wider text-[#050507] uppercase shadow-[0_0_28px_rgba(0,240,255,0.35)] transition hover:bg-[#3BF4FF] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
+            className="flex-1 rounded-xl bg-gradient-to-b from-white to-slate-200 px-4 py-3.5 text-sm font-bold tracking-wider text-[#050507] uppercase shadow-[0_0_26px_rgba(255,255,255,0.22)] transition hover:from-white hover:to-slate-100 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none"
           >
             {isConnected ? 'PRINT VIA USB OTG' : 'CONNECT & PRINT VIA USB'}
           </button>
@@ -584,16 +584,16 @@ export function InspectorDock({
             <div className="mb-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
               {progressPercent !== null ? (
                 <div
-                  className="h-full bg-[#00F0FF] transition-all duration-150"
+                  className="h-full bg-gradient-to-r from-slate-300 via-white to-slate-200 transition-all duration-150"
                   style={{ width: `${progressPercent}%` }}
                 />
               ) : (
-                <div className="h-full w-2/5 rounded-full bg-[#00F0FF] animate-scan" />
+                <div className="h-full w-2/5 rounded-full bg-slate-200 animate-scan" />
               )}
             </div>
           )}
           <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="truncate font-medium text-[#00F0FF]">{stageText}</span>
+            <span className="truncate font-medium text-slate-200">{stageText}</span>
             {bytesTransferred > 0 && (
               <span className="shrink-0 font-mono text-[11px] text-slate-400">
                 {formatBytes(bytesTransferred)}

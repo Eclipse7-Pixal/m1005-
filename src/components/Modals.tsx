@@ -21,12 +21,12 @@ export function ConfirmPrintModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-sm rounded-2xl border border-[rgba(0,240,255,0.28)] bg-[#11131A] p-6 shadow-2xl">
+      <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-[#0F1116] p-6 shadow-2xl">
         <h3 className="text-base font-bold text-white">Send Print Job to M1005?</h3>
-        <div className="mt-3 space-y-1.5 rounded-xl border border-white/8 bg-[#090B10] p-3 text-xs text-slate-300">
+        <div className="mt-3 space-y-1.5 rounded-xl border border-white/8 bg-[#08090D] p-3 text-xs text-slate-300">
           <p>
             <span className="text-slate-400">Output:</span>{' '}
-            <strong className="text-[#00F0FF]">
+            <strong className="text-white">
               {sheetsCount} sheet(s) × {copies} cop{copies === 1 ? 'y' : 'ies'} = {totalSheets}{' '}
               physical sheet(s)
             </strong>
@@ -58,7 +58,7 @@ export function ConfirmPrintModal({
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-lg bg-[#00F0FF] px-4 py-2 text-xs font-bold text-[#050507] hover:bg-[#3BF4FF]"
+            className="rounded-lg bg-gradient-to-b from-white to-slate-200 px-4 py-2 text-xs font-bold text-[#050507] hover:from-white hover:to-slate-100"
           >
             Start USB Print
           </button>
@@ -83,8 +83,8 @@ export function ManualDuplexModal({
 }: ManualDuplexModalProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-sm rounded-2xl border border-[#00F0FF]/45 bg-[#11131A] p-6 shadow-2xl">
-        <h3 className="text-base font-bold text-[#00F0FF]">
+      <div className="w-full max-w-sm rounded-2xl border border-white/25 bg-[#0F1116] p-6 shadow-2xl">
+        <h3 className="text-base font-bold text-white">
           {isBooklet ? 'Booklet Duplex — Flip Signatures' : 'Manual Duplex — Flip Stack'}
         </h3>
         <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
@@ -106,7 +106,7 @@ export function ManualDuplexModal({
           <button
             type="button"
             onClick={onContinue}
-            className="rounded-lg bg-[#00F0FF] px-4 py-2 text-xs font-bold text-[#050507] hover:bg-[#3BF4FF]"
+            className="rounded-lg bg-gradient-to-b from-white to-slate-200 px-4 py-2 text-xs font-bold text-[#050507] hover:from-white hover:to-slate-100"
           >
             Print Pass 2
           </button>
@@ -127,7 +127,7 @@ export function SimulatedUsbModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-sm rounded-2xl border border-[rgba(0,240,255,0.28)] bg-[#11131A] p-6 shadow-2xl">
+      <div className="w-full max-w-sm rounded-2xl border border-white/20 bg-[#0F1116] p-6 shadow-2xl">
         <h3 className="text-base font-bold text-white">USB OTG Connection</h3>
         <p className="mt-2.5 text-xs leading-relaxed text-slate-300">{reason}</p>
         <div className="mt-5 flex justify-end gap-3">
@@ -141,7 +141,7 @@ export function SimulatedUsbModal({
           <button
             type="button"
             onClick={onConnectSimulated}
-            className="rounded-lg bg-[#00F0FF] px-4 py-2 text-xs font-bold text-[#050507] hover:bg-[#3BF4FF]"
+            className="rounded-lg bg-gradient-to-b from-white to-slate-200 px-4 py-2 text-xs font-bold text-[#050507] hover:from-white hover:to-slate-100"
           >
             Connect Simulated M1005
           </button>
@@ -162,7 +162,7 @@ export function AboutLicensesModal({
 }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[80vh] w-full max-w-md flex-col rounded-2xl border border-[rgba(0,240,255,0.28)] bg-[#11131A] p-6 shadow-2xl">
+      <div className="flex max-h-[80vh] w-full max-w-md flex-col rounded-2xl border border-white/20 bg-[#0F1116] p-6 shadow-2xl">
         <h3 className="text-base font-bold text-white">Open-Source Licenses</h3>
         <div className="mt-3 flex-1 overflow-y-auto pr-1 font-mono text-xs leading-relaxed text-slate-300 whitespace-pre-wrap">
           {`M1005 OTG Studio v${version}\nLicense: GPL-2.0-or-later\n\nfoo2xqx: Rick Richardson\nJBIG-KIT: Markus Kuhn\nUpstream: OpenPrinting/foo2zjs\n100% Offline USB Host Processing • Zero Internet / Cloud Permissions\n\n${copyingText}`}
@@ -171,7 +171,7 @@ export function AboutLicensesModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-[#00F0FF] px-4 py-2 text-xs font-bold text-[#050507]"
+            className="rounded-lg bg-gradient-to-b from-white to-slate-200 px-4 py-2 text-xs font-bold text-[#050507]"
           >
             Close
           </button>

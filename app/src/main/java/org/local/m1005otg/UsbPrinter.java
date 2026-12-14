@@ -21,6 +21,7 @@ public final class UsbPrinter implements AutoCloseable {
     private final UsbDeviceConnection connection;
     private final UsbInterface printerInterface;
     private final UsbEndpoint output;
+    private final UsbEndpoint input;
     private boolean closed;
     private int lastStatusResult;
 
@@ -38,31 +39,102 @@ public final class UsbPrinter implements AutoCloseable {
         return null;
     }
 
+    public static String scanDiagnostics(UsbManager manager) {
+        if (manager == null) return "UsbManager unavailable";
+        if (manager.getDeviceList().isEmpty()) {
+            return "USB scan: 0 USB host devices attached";
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("USB scan (").append(manager.getDeviceList().size()).append(" device(s)): ");
+        boolean first = true;
+        for (UsbDevice device : manager.getDeviceList().values()) {
+            if (!first) sb.append(" | ");
+            first = false;
+            String vidPid = String.format(java.util.Locale.US, "%04x:%04x", device.getVendorId(), device.getProductId());
+            boolean isM1005 = device.getVendorId() == VENDOR && device.getProductId() == PRODUCT;
+            boolean hasPrinterClass = false;
+            for (int i = 0; i < device.getInterfaceCount(); i++) {
+                if (device.getInterface(i).getInterfaceClass() == UsbConstants.USB_CLASS_PRINTER) {
+                    hasPrinterClass = true;
+                    break;
+                }
+            }
+            String productName = device.getProductName();
+            sb.append(vidPid);
+            if (productName != null && !productName.trim().isEmpty()) {
+                sb.append(" \"").append(productName.trim()).append("\"");
+            }
+            sb.append(" [ifaces=").append(device.getInterfaceCount());
+            if (hasPrinterClass) sb.append(", PRINTER_CLASS");
+            if (isM1005) sb.append(", TARGET_M1005");
+            sb.append(", perm=").append(manager.hasPermission(device)).append("]");
+        }
+        return sb.toString();
+    }
+
     public UsbPrinter(UsbManager manager, UsbDevice device) throws IOException {
         if (device.getVendorId() != VENDOR || device.getProductId() != PRODUCT) {
-            throw new IOException("Only HP LaserJet M1005 MFP (03f0:3b17) is supported");
+            throw new IOException(String.format(
+                    java.util.Locale.US,
+                    "Unsupported USB device %04x:%04x (expected HP LaserJet M1005 MFP 03f0:3b17)",
+                    device.getVendorId(),
+                    device.getProductId()));
         }
         if (!manager.hasPermission(device)) {
             throw new IOException("USB permission has not been granted");
         }
         UsbInterface selected = null;
-        UsbEndpoint endpoint = null;
+        UsbEndpoint outEp = null;
+        UsbEndpoint inEp = null;
+
+        // Prefer USB_CLASS_PRINTER interface with bulk OUT (and optional bulk IN)
         for (int i = 0; i < device.getInterfaceCount(); i++) {
             UsbInterface candidate = device.getInterface(i);
             if (candidate.getInterfaceClass() != UsbConstants.USB_CLASS_PRINTER) continue;
+            UsbEndpoint foundOut = null;
+            UsbEndpoint foundIn = null;
             for (int j = 0; j < candidate.getEndpointCount(); j++) {
                 UsbEndpoint ep = candidate.getEndpoint(j);
-                if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK
-                        && ep.getDirection() == UsbConstants.USB_DIR_OUT) {
-                    selected = candidate;
-                    endpoint = ep;
-                    break;
+                if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK) {
+                    if (ep.getDirection() == UsbConstants.USB_DIR_OUT && foundOut == null) {
+                        foundOut = ep;
+                    } else if (ep.getDirection() == UsbConstants.USB_DIR_IN && foundIn == null) {
+                        foundIn = ep;
+                    }
                 }
             }
-            if (endpoint != null) break;
+            if (foundOut != null) {
+                selected = candidate;
+                outEp = foundOut;
+                inEp = foundIn;
+                break;
+            }
         }
-        if (selected == null) {
-            throw new IOException("M1005 detected, but no USB Printer Class bulk OUT interface was found");
+
+        // Fallback to interface 0 if it exposes a bulk OUT endpoint
+        if (selected == null && device.getInterfaceCount() > 0) {
+            UsbInterface iface0 = device.getInterface(0);
+            UsbEndpoint foundOut = null;
+            UsbEndpoint foundIn = null;
+            for (int j = 0; j < iface0.getEndpointCount(); j++) {
+                UsbEndpoint ep = iface0.getEndpoint(j);
+                if (ep.getType() == UsbConstants.USB_ENDPOINT_XFER_BULK) {
+                    if (ep.getDirection() == UsbConstants.USB_DIR_OUT && foundOut == null) {
+                        foundOut = ep;
+                    } else if (ep.getDirection() == UsbConstants.USB_DIR_IN && foundIn == null) {
+                        foundIn = ep;
+                    }
+                }
+            }
+            if (foundOut != null) {
+                selected = iface0;
+                outEp = foundOut;
+                inEp = foundIn;
+            }
+        }
+
+        if (selected == null || outEp == null) {
+            throw new IOException("M1005 detected (03f0:3b17), but no USB bulk OUT endpoint was found");
         }
         connection = manager.openDevice(device);
         if (connection == null) {
@@ -78,14 +150,18 @@ public final class UsbPrinter implements AutoCloseable {
             throw new IOException("Failed to activate USB printer alternate interface setting");
         }
         printerInterface = selected;
-        output = endpoint;
+        output = outEp;
+        input = inEp;
     }
 
     public String description() {
-        return "iface=" + printerInterface.getId()
+        return "VID:PID=03f0:3b17"
+                + ", iface=" + printerInterface.getId()
+                + ", class=" + printerInterface.getInterfaceClass()
                 + ", alt=" + printerInterface.getAlternateSetting()
                 + ", proto=" + printerInterface.getInterfaceProtocol()
                 + ", OUT=0x" + Integer.toHexString(output.getAddress())
+                + ", IN=" + (input != null ? "0x" + Integer.toHexString(input.getAddress()) : "none")
                 + ", maxPacket=" + output.getMaxPacketSize()
                 + ", fd=" + connection.getFileDescriptor();
     }

@@ -79,7 +79,7 @@ export function PreviewStage({
   return (
     <div className="flex flex-col gap-4">
       {/* Main Interactive Sheet Preview Card */}
-      <section className="rounded-2xl border border-[rgba(0,240,255,0.18)] bg-[rgba(17,20,29,0.85)] p-4 shadow-[0_14px_44px_rgba(0,0,0,0.7)] backdrop-blur-xl">
+      <section className="rounded-2xl border border-white/14 bg-[rgba(14,16,21,0.88)] p-4 shadow-[0_14px_44px_rgba(0,0,0,0.75)] backdrop-blur-xl">
         {/* Document Header Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-3">
           <div className="min-w-0">
@@ -88,7 +88,7 @@ export function PreviewStage({
                 Sheet Preview Studio
               </h2>
               {doc && (
-                <span className="rounded-md border border-[#00F0FF]/30 bg-[#00F0FF]/10 px-2 py-0.5 text-[11px] font-medium text-[#00F0FF]">
+                <span className="rounded-md border border-white/25 bg-white/10 px-2 py-0.5 text-[11px] font-medium text-slate-100">
                   {impositionBadge}
                 </span>
               )}
@@ -118,7 +118,7 @@ export function PreviewStage({
               type="button"
               disabled={busy}
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-lg border border-[#00F0FF]/40 bg-[#00F0FF]/12 px-3 py-1.5 text-xs font-semibold text-[#00F0FF] transition hover:bg-[#00F0FF]/20 disabled:opacity-45"
+              className="rounded-lg border border-white/30 bg-white/12 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-45"
             >
               Open PDF / Image
             </button>
@@ -138,13 +138,13 @@ export function PreviewStage({
 
         {/* Preview Toolbar: Zoom, Halftone Toggle, Source Page Picker */}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#090B10] p-1">
+          <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#08090D] p-1">
             <button
               type="button"
               onClick={() => onToggleMonochrome(true)}
               className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
                 monochromePreview
-                  ? 'bg-[#00F0FF]/15 text-[#00F0FF]'
+                  ? 'bg-white/14 text-white'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -155,7 +155,7 @@ export function PreviewStage({
               onClick={() => onToggleMonochrome(false)}
               className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
                 !monochromePreview
-                  ? 'bg-[#00F0FF]/15 text-[#00F0FF]'
+                  ? 'bg-white/14 text-white'
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
@@ -164,7 +164,7 @@ export function PreviewStage({
           </div>
 
           {doc && settings.pageSelection === 'current' && (
-            <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#090B10] px-2 py-1">
+            <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#08090D] px-2 py-1">
               <span className="text-[11px] text-slate-400">Source Page:</span>
               <button
                 type="button"
@@ -174,7 +174,7 @@ export function PreviewStage({
               >
                 -
               </button>
-              <span className="font-mono text-[11px] text-[#00F0FF]">
+              <span className="font-mono text-[11px] text-white">
                 {currentSourcePage + 1}/{doc.pageCount}
               </span>
               <button
@@ -190,7 +190,7 @@ export function PreviewStage({
             </div>
           )}
 
-          <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#090B10] p-1 font-mono text-[11px]">
+          <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-[#08090D] p-1 font-mono text-[11px]">
             <button
               type="button"
               onClick={() => onChangeZoom(Math.max(60, zoom - 20))}
@@ -202,7 +202,7 @@ export function PreviewStage({
             <button
               type="button"
               onClick={() => onChangeZoom(100)}
-              className="px-1.5 text-slate-200 hover:text-[#00F0FF]"
+              className="px-1.5 text-slate-200 hover:text-white"
               title="Reset Zoom"
             >
               {zoom}%
@@ -244,7 +244,7 @@ export function PreviewStage({
               {/* Printable 5mm laser margin guide */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-[2.4%] border border-dashed border-[#00F0FF]/40"
+                className="pointer-events-none absolute inset-[2.4%] border border-dashed border-slate-400/55"
               />
               {/* Booklet fold guide */}
               {settings.sizingMode === 'booklet' && (
@@ -259,7 +259,7 @@ export function PreviewStage({
               )}
               {previewLoading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[1px]">
-                  <span className="rounded-md border border-[#00F0FF]/40 bg-[#090B10]/90 px-3 py-1 text-[11px] font-mono text-[#00F0FF]">
+                  <span className="rounded-md border border-white/30 bg-[#08090D]/90 px-3 py-1 text-[11px] font-mono text-slate-100">
                     Rendering Sheet...
                   </span>
                 </div>
@@ -269,15 +269,15 @@ export function PreviewStage({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-[rgba(0,240,255,0.25)] bg-[#090B10]/70 px-8 py-12 text-center transition hover:border-[#00F0FF]/60 hover:bg-[#0D111A]"
+              className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-white/22 bg-[#08090D]/75 px-8 py-12 text-center transition hover:border-white/45 hover:bg-[#0D0F14]"
             >
-              <span className="text-sm font-medium text-slate-200">
+              <span className="text-sm font-medium text-slate-100">
                 Drop PDF or Image here, or click to select
               </span>
               <span className="text-xs text-slate-400">
                 Supports multi-page PDFs, JPG, PNG • 100% local on-device rendering
               </span>
-              <span className="mt-1 rounded border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-[#00F0FF]">
+              <span className="mt-1 rounded border border-white/15 bg-white/6 px-2.5 py-1 font-mono text-[11px] text-slate-200">
                 {spec.label} ({spec.dimensionsLabel}) • {spec.width}×{spec.height} px @ 600 DPI
               </span>
             </button>
@@ -285,7 +285,7 @@ export function PreviewStage({
         </div>
 
         {/* Sheet Navigation & Live Payload Telemetry Strip */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/8 bg-[#090B10] px-3.5 py-2.5">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/8 bg-[#08090D] px-3.5 py-2.5">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -326,7 +326,7 @@ export function PreviewStage({
             <span className="text-slate-300">
               {doc ? `${totalPhysicalSheets} sheet${totalPhysicalSheets === 1 ? '' : 's'}` : '--'}
             </span>
-            <span className="rounded border border-[#00F0FF]/25 bg-[#00F0FF]/10 px-2 py-0.5 text-[#00F0FF]">
+            <span className="rounded border border-white/20 bg-white/8 px-2 py-0.5 text-slate-100">
               {doc && estimatedXqxBytes > 0
                 ? `Est. XQX ~${formatBytes(estimatedXqxBytes)}`
                 : 'Est. XQX --'}
@@ -336,7 +336,7 @@ export function PreviewStage({
       </section>
 
       {/* USB & XQX Telemetry Console */}
-      <section className="rounded-2xl border border-[rgba(0,240,255,0.18)] bg-[rgba(17,20,29,0.85)] p-4 shadow-[0_12px_36px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+      <section className="rounded-2xl border border-white/14 bg-[rgba(14,16,21,0.88)] p-4 shadow-[0_12px_36px_rgba(0,0,0,0.75)] backdrop-blur-xl">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-semibold tracking-wider text-slate-200 uppercase">
@@ -349,7 +349,7 @@ export function PreviewStage({
               <button
                 type="button"
                 onClick={onDownloadXqx}
-                className="rounded-md border border-[#00F0FF]/35 bg-[#00F0FF]/10 px-2.5 py-1 text-[11px] font-medium text-[#00F0FF] hover:bg-[#00F0FF]/20"
+                className="rounded-md border border-white/28 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-white/18"
               >
                 Download .xqx
               </button>

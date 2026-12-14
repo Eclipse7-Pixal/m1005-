@@ -643,18 +643,18 @@ export function App() {
   const isConnected = usbMode !== 'disconnected';
 
   return (
-    <div className="relative min-h-screen bg-[#050507] text-[#E8EEF5]">
-      {/* Ambient Radial Cyan / Blue Glow */}
+    <div className="relative min-h-screen bg-[#050507] text-[#F1F5F9]">
+      {/* Ambient Radial Silver / Obsidian Studio Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(0,240,255,0.08),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(37,99,235,0.07),transparent_55%)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(241,245,249,0.06),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(148,163,184,0.05),transparent_55%)]"
       />
 
       <div className="relative mx-auto max-w-[1380px] px-4 pt-4 pb-10 sm:px-6">
         {/* TOP STUDIO HEADER */}
-        <header className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[rgba(0,240,255,0.18)] bg-[rgba(17,20,29,0.85)] px-5 py-3.5 shadow-[0_12px_40px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+        <header className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/14 bg-[rgba(14,16,21,0.88)] px-5 py-3.5 shadow-[0_14px_42px_rgba(0,0,0,0.75)] backdrop-blur-xl">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#00F0FF]/35 bg-[#00F0FF]/10 text-[#00F0FF] shadow-[0_0_18px_rgba(0,240,255,0.2)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/25 bg-white/8 text-slate-100 shadow-[0_0_18px_rgba(255,255,255,0.09)]">
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                 <rect x="6" y="14" width="12" height="8" rx="1" />
@@ -677,24 +677,24 @@ export function App() {
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Live Hardware Badge */}
-            <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#090B10] px-3.5 py-2">
+            <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-[#08090D] px-3.5 py-2">
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
                   isConnected
-                    ? 'bg-[#00F0FF] shadow-[0_0_10px_#00F0FF]'
+                    ? 'bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.75)]'
                     : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]'
                 }`}
               />
               <div>
                 <p
                   className={`text-xs font-semibold ${
-                    isConnected ? 'text-[#00F0FF]' : 'text-amber-300'
+                    isConnected ? 'text-emerald-300' : 'text-amber-300'
                   }`}
                 >
                   {isConnected
                     ? usbMode === 'simulated'
-                      ? 'HP LaserJet M1005 MFP Connected (Simulated OTG)'
-                      : 'HP LaserJet M1005 MFP Connected'
+                      ? 'Connected: HP LaserJet M1005 MFP (Simulated OTG)'
+                      : 'Connected: HP LaserJet M1005 MFP (03f0:3b17)'
                     : 'Waiting for USB OTG Connection...'}
                 </p>
                 <p className="font-mono text-[10px] text-slate-500">
@@ -707,7 +707,7 @@ export function App() {
               type="button"
               disabled={busy}
               onClick={connectOrTestUsb}
-              className="rounded-xl border border-[#00F0FF]/40 bg-[#00F0FF]/12 px-4 py-2.5 text-xs font-semibold text-[#00F0FF] transition hover:bg-[#00F0FF]/22 active:scale-[0.98] disabled:opacity-45"
+              className="rounded-xl border border-white/28 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/18 active:scale-[0.98] disabled:opacity-45"
             >
               {isConnected ? 'Test USB & Printer' : 'Connect / Authorize USB'}
             </button>
@@ -717,7 +717,7 @@ export function App() {
               onClick={openAboutModal}
               aria-label="Open-Source Licenses & Info"
               title="Open-Source Licenses & Info"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition hover:border-[#00F0FF]/45 hover:text-[#00F0FF]"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/12 bg-white/5 text-slate-300 transition hover:border-white/40 hover:text-white"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
@@ -791,7 +791,7 @@ export function App() {
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-[#00F0FF]/45 bg-[#11131A]/95 px-4 py-2.5 text-xs font-medium text-[#00F0FF] shadow-[0_8px_28px_rgba(0,0,0,0.85)] backdrop-blur-md">
+        <div className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-white/25 bg-[#101218]/95 px-4 py-2.5 text-xs font-medium text-slate-100 shadow-[0_8px_28px_rgba(0,0,0,0.85)] backdrop-blur-md">
           {toastMessage}
         </div>
       )}
