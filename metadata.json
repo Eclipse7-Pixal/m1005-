@@ -1,0 +1,5 @@
+{
+  "name": "M1005 OTG",
+  "description": "HP LaserJet M1005 MFP 有线打印工具 — 支持 PDF 与图片预览、页码范围与份数解析、Bayer 有序抖动栅格化、XQX 流校验及 WebUSB / 本地诊断记录。",
+  "requestFramePermissions": []
+}

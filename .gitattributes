@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+vendor/foo2zjs-main-fixes/** -text
+*.png binary
+*.gif binary
+*.apk binary
+*.zip binary

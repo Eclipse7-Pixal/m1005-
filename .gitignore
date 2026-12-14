@@ -1,0 +1,11 @@
+build/
+dist/
+.tools/
+*.p12
+*.jks
+*.keystore
+local.properties
+.env
+.env.*
+vendor/foo2zjs/
+vendor/*.zip
