@@ -1,22 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="org.local.m1005otg"
-    android:versionCode="2"
-    android:versionName="0.1.1">
-    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
-    <uses-feature android:name="android.hardware.usb.host" android:required="true" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        android:required="true" />
+
     <application
-        android:label="M1005 OTG"
-        android:theme="@style/AppTheme"
-        android:icon="@android:drawable/ic_menu_send"
         android:allowBackup="false"
-        android:extractNativeLibs="true"
-        android:supportsRtl="true">
+        android:icon="@android:drawable/ic_menu_send"
+        android:label="M1005 OTG Studio"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="true"
-            android:launchMode="singleTask"
-            android:configChanges="orientation|screenSize|keyboardHidden">
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
